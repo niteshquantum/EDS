@@ -1,10 +1,10 @@
 {
-  "created_at": "2026-09-04T09:49:06.133657+00:00",
+  "created_at": "2026-09-07T09:15:01.351533+00:00",
   "domain": "healthcare",
   "manifest_version": 1,
   "name": "Healthcare Project",
   "platform_contract_version": 1,
   "platform_version": "0.1.0",
-  "project_id": "fa22ef2c000249e8805d281e0f94d9bc",
+  "project_id": "f8e96223b2a34da4894737179cae1d80",
   "seed": 42
 }

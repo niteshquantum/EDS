@@ -12,13 +12,13 @@
 
 source:
   kind: local_fs
-  path: /home/mohit/eds/EDS/my-hospital/output          # required -- directory containing dataset files + schema.json
+  path: /home/mohit/eds/EDS/my-new-hospital/output         # required -- directory containing dataset files + schema.json
   # format: parquet       # optional -- parquet (default) | csv | json | ndjson | excel | avro | orc
 
 target:
   kind: postgres
   host: 10.20.20.106           # required
-  database: healthcare_behav          # required
+  database: healthcare_behave          # required
   user: postgres          # required
   password_env: EDS_PG_PASSWORD  # env-var holding the password (preferred)
   # password: ""                 # inline password (not recommended for production)
@@ -50,7 +50,7 @@ tables: [
 enforce_constraints: true   # apply PK / FK / UNIQUE constraints on the target (where supported)
 schema_required: true       # set to false if there is no schema.json at the source
                             # (datasets will be auto-discovered from *.parquet files)
-schema_path: /home/mohit/eds/EDS/my-hospital/schema.json             # optional -- explicit path to schema.json when it lives in a
+schema_path: /home/mohit/eds/EDS/my-new-hospital/schema.json             # optional -- explicit path to schema.json when it lives in a
 #   /path/to/schema.json    # different directory from the source Parquet files.
 #                           # Example: source.path points to ./output/ but schema.json
 #                           # is one level up at ./schema.json — set schema_path: ./schema.json
@@ -61,7 +61,7 @@ schema_path: /home/mohit/eds/EDS/my-hospital/schema.json             # optional 
 #   append      — insert-only: never drops or updates existing rows.
 #                 Use when source files contain ONLY today's new rows and you
 #                 want the target DB to grow continuously, day by day.
-load_mode: append             # full | incremental | append
+load_mode: incremental             # full | incremental | append
 
 # ---------------------------------------------------------------------------
 # Incremental load options (only used when load_mode: incremental)
@@ -177,3 +177,32 @@ schedule:
   retry_on_failure: true
   retry_after_minutes: 5
   max_retries: 3
+#
+# ---------------------------------------------------------------------------
+# Column-level encryption  (optional)
+# ---------------------------------------------------------------------------
+# Encrypt specific columns before writing to ANY target (database-agnostic).
+# The encrypted value is stored as a base64 string in the target column.
+#
+# Step 1 — generate your key (run ONCE ever):
+#   eds-loader keygen
+#
+# Step 2 — save the key as an environment variable:
+#   Windows:  [System.Environment]::SetEnvironmentVariable("EDS_ENCRYPT_KEY", "<key>", "User")
+#   Ubuntu:   echo 'export EDS_ENCRYPT_KEY="<key>"' >> ~/.bashrc && source ~/.bashrc
+#
+# Step 3 — uncomment and configure below, then run normally:
+#   eds-loader run -c <this-file>
+#
+# Step 4 — to decrypt a value later:
+#   eds-loader decrypt -c <this-file> --value "gAAAAABh3x..."
+#   eds-loader decrypt -c <this-file> --table customers --output decrypted.csv
+#
+# column_encryption:
+#   key_env: EDS_ENCRYPT_KEY      # env var holding your Fernet key
+#   tables:
+#     customers:
+#       - email                   # encrypt the email column
+#       - phone                   # encrypt the phone column
+#     payments:
+#       - card_number

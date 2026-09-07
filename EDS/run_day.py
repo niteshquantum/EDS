@@ -84,6 +84,99 @@ SCD_TABLES = {
     },
 }
 
+# ---------------------------------------------------------------------------
+# Primary key definitions for schema.json generation.
+# SCD tables use composite PKs [entity_id, effective_date] so that incremental
+# upserts preserve historical rows instead of overwriting them.
+# All other tables use a single-column PK.
+# ---------------------------------------------------------------------------
+PRIMARY_KEYS: dict[str, dict[str, str | list[str]]] = {
+    "retail": {
+        # --- Master / Reference (single PK) ---
+        "countries":            "country_id",
+        "states":               "state_id",
+        "cities":               "city_id",
+        "brands":               "brand_id",
+        "categories":           "category_id",
+        "warehouses":           "warehouse_id",
+        "inventory":            "inventory_id",
+        "payment_methods":      "payment_method_id",
+        "return_reasons":       "return_reason_id",
+        "shipping_methods":     "shipping_method_id",
+        "tax_codes":            "tax_code_id",
+        "coupon_types":         "coupon_type_id",
+        # --- SCD (composite PK = entity_id + effective_date) ---
+        "customers":            ["customer_id",           "effective_date"],
+        "customer_addresses":   ["address_id",            "effective_date"],
+        "customer_preferences": ["preference_id",         "effective_date"],
+        "customer_loyalty":     ["loyalty_id",            "effective_date"],
+        "products":             ["product_id",            "effective_date"],
+        "suppliers":            ["supplier_id",           "effective_date"],
+        # --- Transactional / Event (single PK) ---
+        "sessions":                  "session_id",
+        "category_views":            "category_view_id",
+        "search_history":            "search_id",
+        "product_views":             "product_view_id",
+        "wishlists":                 "wishlist_id",
+        "shopping_carts":            "cart_id",
+        "cart_items":                "cart_item_id",
+        "checkout":                  "checkout_id",
+        "orders":                    "order_id",
+        "order_lines":               "order_line_id",
+        "order_status_history":      "history_id",
+        "payments":                  "payment_id",
+        "payment_status_history":    "history_id",
+        "shipments":                 "shipment_id",
+        "shipment_items":            "shipment_item_id",
+        "shipment_status_history":   "history_id",
+        "returns":                   "return_id",
+        "return_items":              "return_item_id",
+        "return_status_history":     "history_id",
+        "reviews":                   "review_id",
+        "customer_personas":         "persona_id",
+    },
+    "healthcare": {
+        # --- Master / Reference (single PK) ---
+        "countries":            "country_id",
+        "states":               "state_id",
+        "cities":               "city_id",
+        "departments":          "department_id",
+        "specialties":          "specialty_id",
+        "insurance_plans":      "insurance_plan_id",
+        "room_types":           "room_type_id",
+        "medications":          "medication_id",
+        "diagnosis_codes":      "diagnosis_code_id",
+        "procedure_codes":      "procedure_code_id",
+        "billing_codes":        "billing_code_id",
+        "facilities":           "facility_id",
+        # --- SCD (composite PK = entity_id + effective_date) ---
+        "patients":               ["patient_id",              "effective_date"],
+        "patient_addresses":      ["address_id",              "effective_date"],
+        "patient_insurance":      ["insurance_id",            "effective_date"],
+        "providers":              ["provider_id",             "effective_date"],
+        "provider_departments":   ["provider_department_id",  "effective_date"],
+        "provider_specialties":   ["provider_specialty_id",   "effective_date"],
+        # --- Transactional / Event (single PK) ---
+        "patient_allergies":           "allergy_id",
+        "patient_emergency_contacts":  "contact_id",
+        "immunizations":               "immunization_id",
+        "encounters":                  "encounter_id",
+        "appointments":                "appointment_id",
+        "vitals":                      "vital_id",
+        "medications_prescribed":      "prescription_id",
+        "diagnoses":                   "diagnosis_id",
+        "procedures":                  "procedure_id",
+        "billing":                     "billing_id",
+        "claims":                      "claim_id",
+        "lab_results":                 "lab_result_id",
+        "radiology_reports":           "radiology_id",
+        "medication_administration":   "administration_id",
+        "admissions":                  "admission_id",
+        "discharge_summaries":         "discharge_id",
+        "referrals":                   "referral_id",
+    },
+}
+
 
 def _checkpoint_path(project_dir: Path) -> Path:
     return project_dir / CHECKPOINT_FILE
@@ -286,12 +379,21 @@ def _export_daily_data(adapter: SQLiteAdapter, project_dir: Path, domain: str, t
     scd_tables = SCD_TABLES.get(domain, set())
 
     schema = {}
+    pk_map = PRIMARY_KEYS.get(domain, {})
 
     for name, df in all_data.items():
         if name.startswith("_"):
             continue
 
-        schema[name] = {col: str(dtype) for col, dtype in df.schema.items()}
+        # Build table schema entry: primary_key first, then column types.
+        # This ensures the generated schema.json is always compatible with
+        # incremental load mode (single PK for master/transactional,
+        # composite PK for SCD tables).
+        table_entry: dict = {}
+        if name in pk_map:
+            table_entry["primary_key"] = pk_map[name]
+        table_entry.update({col: str(dtype) for col, dtype in df.schema.items()})
+        schema[name] = table_entry
 
         if df.is_empty():
             dest = output_dir / f"{name}.parquet"

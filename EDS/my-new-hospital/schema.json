@@ -1,34 +1,40 @@
 {
   "countries": {
+    "primary_key": "country_id",
     "country_id": "Int64",
     "country_code": "String",
     "country_name": "String"
   },
   "states": {
+    "primary_key": "state_id",
     "state_id": "Int64",
     "state_code": "String",
     "state_name": "String",
     "country_id": "Int64"
   },
   "cities": {
+    "primary_key": "city_id",
     "city_id": "Int64",
     "city_code": "String",
     "city_name": "String",
     "state_id": "Int64"
   },
   "departments": {
+    "primary_key": "department_id",
     "department_id": "Int64",
     "department_code": "String",
     "department_name": "String",
     "description": "String"
   },
   "specialties": {
+    "primary_key": "specialty_id",
     "specialty_id": "Int64",
     "specialty_code": "String",
     "specialty_name": "String",
     "description": "String"
   },
   "insurance_plans": {
+    "primary_key": "insurance_plan_id",
     "insurance_plan_id": "Int64",
     "plan_name": "String",
     "plan_type": "String",
@@ -37,6 +43,7 @@
     "currency_code": "String"
   },
   "room_types": {
+    "primary_key": "room_type_id",
     "room_type_id": "Int64",
     "room_type_code": "String",
     "room_type_name": "String",
@@ -44,6 +51,7 @@
     "currency_code": "String"
   },
   "medications": {
+    "primary_key": "medication_id",
     "medication_id": "Int64",
     "medication_code": "String",
     "medication_name": "String",
@@ -52,18 +60,21 @@
     "unit_of_measure": "String"
   },
   "diagnosis_codes": {
+    "primary_key": "diagnosis_code_id",
     "diagnosis_code_id": "Int64",
     "code": "String",
     "description": "String",
     "category": "String"
   },
   "procedure_codes": {
+    "primary_key": "procedure_code_id",
     "procedure_code_id": "Int64",
     "code": "String",
     "description": "String",
     "category": "String"
   },
   "billing_codes": {
+    "primary_key": "billing_code_id",
     "billing_code_id": "Int64",
     "code": "String",
     "description": "String",
@@ -71,12 +82,17 @@
     "currency_code": "String"
   },
   "facilities": {
+    "primary_key": "facility_id",
     "facility_id": "Int64",
     "facility_code": "String",
     "facility_name": "String",
     "facility_type": "String"
   },
   "providers": {
+    "primary_key": [
+      "provider_id",
+      "effective_date"
+    ],
     "provider_id": "Int64",
     "provider_number": "String",
     "first_name": "String",
@@ -94,6 +110,10 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "provider_departments": {
+    "primary_key": [
+      "provider_department_id",
+      "effective_date"
+    ],
     "provider_department_id": "Int64",
     "provider_id": "Int64",
     "department_id": "Int64",
@@ -105,6 +125,10 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "provider_specialties": {
+    "primary_key": [
+      "provider_specialty_id",
+      "effective_date"
+    ],
     "provider_specialty_id": "Int64",
     "provider_id": "Int64",
     "specialty_id": "Int64",
@@ -114,6 +138,10 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "patients": {
+    "primary_key": [
+      "patient_id",
+      "effective_date"
+    ],
     "patient_id": "Int64",
     "patient_number": "String",
     "first_name": "String",
@@ -133,6 +161,10 @@
     "updated_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "patient_addresses": {
+    "primary_key": [
+      "address_id",
+      "effective_date"
+    ],
     "address_id": "Int64",
     "patient_id": "Int64",
     "address_type": "String",
@@ -150,6 +182,10 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "patient_insurance": {
+    "primary_key": [
+      "insurance_id",
+      "effective_date"
+    ],
     "insurance_id": "Int64",
     "patient_id": "Int64",
     "insurance_plan_id": "Int64",
@@ -162,6 +198,7 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "patient_allergies": {
+    "primary_key": "allergy_id",
     "allergy_id": "Int64",
     "patient_id": "Int64",
     "allergen": "String",
@@ -172,6 +209,7 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "immunizations": {
+    "primary_key": "immunization_id",
     "immunization_id": "Int64",
     "patient_id": "Int64",
     "vaccine_name": "String",
@@ -182,6 +220,7 @@
     "lot_number": "String"
   },
   "patient_emergency_contacts": {
+    "primary_key": "contact_id",
     "contact_id": "Int64",
     "patient_id": "Int64",
     "contact_name": "String",
@@ -192,6 +231,7 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "encounters": {
+    "primary_key": "encounter_id",
     "encounter_id": "Int64",
     "encounter_number": "String",
     "patient_id": "Int64",
@@ -209,6 +249,7 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "appointments": {
+    "primary_key": "appointment_id",
     "appointment_id": "Int64",
     "encounter_id": "Int64",
     "patient_id": "Int64",
@@ -222,6 +263,7 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "vitals": {
+    "primary_key": "vital_id",
     "vital_id": "Int64",
     "encounter_id": "Int64",
     "patient_id": "Int64",
@@ -238,6 +280,7 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "medications_prescribed": {
+    "primary_key": "prescription_id",
     "prescription_id": "Int64",
     "encounter_id": "Int64",
     "patient_id": "Int64",
@@ -252,6 +295,7 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "diagnoses": {
+    "primary_key": "diagnosis_id",
     "diagnosis_id": "Int64",
     "encounter_id": "Int64",
     "patient_id": "Int64",
@@ -264,6 +308,7 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "procedures": {
+    "primary_key": "procedure_id",
     "procedure_id": "Int64",
     "encounter_id": "Int64",
     "patient_id": "Int64",
@@ -274,6 +319,7 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "billing": {
+    "primary_key": "billing_id",
     "billing_id": "Int64",
     "billing_number": "String",
     "encounter_id": "Int64",
@@ -289,6 +335,7 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "claims": {
+    "primary_key": "claim_id",
     "claim_id": "Int64",
     "claim_number": "String",
     "billing_id": "Int64",
@@ -303,6 +350,7 @@
     "created_at": "Datetime(time_unit='us', time_zone=None)"
   },
   "lab_results": {
+    "primary_key": "lab_result_id",
     "lab_result_id": "Int64",
     "encounter_id": "Int64",
     "patient_id": "Int64",
@@ -314,6 +362,7 @@
     "reported_at": "Date"
   },
   "radiology_reports": {
+    "primary_key": "radiology_id",
     "radiology_id": "Int64",
     "encounter_id": "Int64",
     "patient_id": "Int64",
@@ -325,6 +374,7 @@
     "radiologist_id": "Int64"
   },
   "medication_administration": {
+    "primary_key": "administration_id",
     "administration_id": "Int64",
     "encounter_id": "Int64",
     "medication_id": "Int64",
@@ -334,6 +384,7 @@
     "administered_by": "Int64"
   },
   "admissions": {
+    "primary_key": "admission_id",
     "admission_id": "Int64",
     "encounter_id": "Int64",
     "patient_id": "Int64",
@@ -346,6 +397,7 @@
     "attending_physician": "Int64"
   },
   "discharge_summaries": {
+    "primary_key": "discharge_id",
     "discharge_id": "Int64",
     "encounter_id": "Int64",
     "patient_id": "Int64",
@@ -356,6 +408,7 @@
     "discharge_disposition": "String"
   },
   "referrals": {
+    "primary_key": "referral_id",
     "referral_id": "Int64",
     "patient_id": "Int64",
     "encounter_id": "Int64",
