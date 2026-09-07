@@ -26,6 +26,8 @@ from eds.platform.run.run import create_run
 from eds.platform.run.stop import AfterTicks
 from eds.platform.scheduler.scheduler import execute
 from eds.platform.time.clock import create_clock
+from eds.runners.healthcare.dataset_registry import HEALTHCARE_DATASET_SCHEMAS
+from eds.runners.retail.dataset_registry import RETAIL_DATASET_SCHEMAS
 
 
 INTERNAL_DIR = ".internal"
@@ -378,22 +380,35 @@ def _export_daily_data(adapter: SQLiteAdapter, project_dir: Path, domain: str, t
     master_tables = MASTER_DATA_TABLES.get(domain, set())
     scd_tables = SCD_TABLES.get(domain, set())
 
-    schema = {}
-    pk_map = PRIMARY_KEYS.get(domain, {})
+    # Select the appropriate dataset registry for this domain
+    dataset_schemas = RETAIL_DATASET_SCHEMAS if domain == "retail" else HEALTHCARE_DATASET_SCHEMAS
 
+    # Build schema.json with full Dataset declarations (PK, FK, unique columns)
+    schema = {}
     for name, df in all_data.items():
         if name.startswith("_"):
             continue
 
-        # Build table schema entry: primary_key first, then column types.
-        # This ensures the generated schema.json is always compatible with
-        # incremental load mode (single PK for master/transactional,
-        # composite PK for SCD tables).
-        table_entry: dict = {}
-        if name in pk_map:
-            table_entry["primary_key"] = pk_map[name]
-        table_entry.update({col: str(dtype) for col, dtype in df.schema.items()})
-        schema[name] = table_entry
+        # Use the registered Dataset declaration if available, fall back to inferred schema
+        if name in dataset_schemas:
+            ds = dataset_schemas[name]
+            schema[name] = {
+                "columns": {col: str(dtype) for col, dtype in ds.columns.items()},
+                "primary_key": ds.primary_key,
+                "unique_columns": list(ds.unique_columns),
+                "foreign_keys": [
+                    {
+                        "column": fk.column,
+                        "references": fk.references,
+                        "referenced_column": fk.referenced_column,
+                        "nullable": fk.nullable,
+                    }
+                    for fk in ds.foreign_keys
+                ],
+            }
+        else:
+            # Fallback for any datasets not in the registry
+            schema[name] = {col: str(dtype) for col, dtype in df.schema.items()}
 
         if df.is_empty():
             dest = output_dir / f"{name}.parquet"

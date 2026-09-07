@@ -55,21 +55,25 @@ __all__ = [
 ]
 
 
-def last_identifier(frame: pl.DataFrame | None, column: str) -> int:
+def last_identifier(frame: pl.DataFrame | None, column: str | list[str]) -> int:
     """Return the largest identifier already issued in a dataset.
 
     Args:
         frame: The dataset's history, or ``None`` if it has none.
-        column: The identifier column.
+        column: The identifier column name or list of column names (composite key).
 
     Returns:
-        The largest value, or ``0`` for an absent or empty dataset - which
-        makes the first identifier issued ``1``, exactly as a founding run
-        would.
+        The largest value of the first key column, or ``0`` for an absent or
+        empty dataset - which makes the first identifier issued ``1``, exactly
+        as a founding run would.
     """
-    if frame is None or frame.is_empty() or column not in frame.columns:
+    if frame is None or frame.is_empty():
         return 0
-    largest = frame[column].max()
+    # For composite keys, use the first column as the basis for the offset
+    pk_col = column[0] if isinstance(column, list) else column
+    if pk_col not in frame.columns:
+        return 0
+    largest = frame[pk_col].max()
     return int(largest) if largest is not None else 0
 
 
@@ -109,11 +113,21 @@ def renumber(
     shifted: dict[str, pl.DataFrame] = {}
     for name, frame in produced.items():
         declaration = healthcare_dataset(name)
+        pk_cols = declaration.primary_key if isinstance(declaration.primary_key, list) else [declaration.primary_key]
+        # For composite keys, the offset is based on the first column.
+        # Only shift the first primary key column if it is NOT a foreign key.
+        # If it IS a foreign key, the FK shift will handle it.
+        fk_cols = {key.column for key in declaration.foreign_keys}
+        generated_pk_col = pk_cols[0] if pk_cols[0] not in fk_cols else None
         updates = []
         if step := offsets.get(name, 0):
-            updates.append(pl.col(declaration.primary_key) + step)
+            if generated_pk_col is not None:
+                updates.append(pl.col(generated_pk_col) + step)
         for key in declaration.foreign_keys:
-            if key.column == declaration.primary_key:
+            # Skip foreign keys that reference the same dataset's primary key (self-referencing)
+            referenced_pk = healthcare_dataset(key.references).primary_key
+            ref_pk_cols = referenced_pk if isinstance(referenced_pk, list) else [referenced_pk]
+            if key.column in pk_cols and key.references == name:
                 continue
             if step := offsets.get(key.references, 0):
                 updates.append(pl.col(key.column) + step)

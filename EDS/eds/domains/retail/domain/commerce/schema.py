@@ -86,7 +86,7 @@ CART_ITEMS = Dataset(
         "added_at": pl.Datetime("us"),
         "removed_at": pl.Datetime("us"),
     },
-    primary_key="cart_item_id",
+    primary_key=["cart_id", "product_id"],
     foreign_keys=(
         ForeignKey("cart_id", "shopping_carts", "cart_id"),
         ForeignKey("customer_id", "customers", "customer_id"),
@@ -174,7 +174,7 @@ ORDER_LINES = Dataset(
         "line_total": pl.Float64(),
         "created_at": pl.Datetime("us"),
     },
-    primary_key="order_line_id",
+    primary_key=["order_id", "product_id"],
     foreign_keys=(
         ForeignKey("order_id", "orders", "order_id"),
         ForeignKey("product_id", "products", "product_id"),

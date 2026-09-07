@@ -6,7 +6,7 @@ start_date: 2026-01-01
 end_date: 2026-01-05
 
 # --- Testing Mode ---
-cron_interval_minutes: 5
+cron_interval_minutes: 1
 
 # # --- Production Mode ---
 # # Uncomment below and comment above for real-world deployment

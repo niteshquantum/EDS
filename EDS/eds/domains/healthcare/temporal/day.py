@@ -20,6 +20,11 @@ from eds.domains.healthcare.generators.patient_data import generate_patient_data
 from eds.domains.healthcare.generators.provider_data import generate_provider_data
 from eds.domains.healthcare.temporal.context import BusinessContext
 from eds.domains.healthcare.temporal.evolution import evolve_encounters, evolve_patients
+from eds.domains.healthcare.temporal.identity import (
+    identity_offsets,
+    renumber,
+    restate_key_codes,
+)
 from eds.domains.healthcare.temporal.merge import merge_history
 
 __all__ = [
@@ -151,6 +156,10 @@ def _evolve(
             additional = _generate_patient_additional(
                 config, {**upstream, **history}, patients=evolved.get("patients")
             )
+            # Renumber additional patient datasets (immunizations, patient_emergency_contacts)
+            if additional:
+                add_offsets = identity_offsets(history, additional.keys())
+                additional = renumber(additional, add_offsets)
             return {**evolved, **additional}
         case "providers":
             return {}  # Providers are static after founding
@@ -161,6 +170,10 @@ def _evolve(
             additional = _generate_encounter_additional(
                 config, {**upstream, **history}, encounters=evolved.get("encounters")
             )
+            # Renumber additional encounter datasets (labs, radiology, admissions, etc.)
+            if additional:
+                add_offsets = identity_offsets(history, additional.keys())
+                additional = renumber(additional, add_offsets)
             return {**evolved, **additional}
 
 
