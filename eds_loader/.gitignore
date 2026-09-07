@@ -63,3 +63,19 @@ eds_encrypt_key*
 
 # Reference loader YAML state files
 .loader_*_state.json
+
+# Bytecode & Caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Simulation & Local Databases
+*.db
+*.sqlite
+.internal/
+*.json.gz
+
+# Logs & State
+*.log
+cron.log
+.loader_*_state.json
