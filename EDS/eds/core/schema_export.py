@@ -61,15 +61,6 @@ def _dataset_to_dict(dataset: Dataset) -> dict:
         "columns": {name: _type_name(dtype) for name, dtype in dataset.columns.items()},
         "primary_key": dataset.primary_key,
         "unique_columns": list(dataset.unique_columns),
-        "foreign_keys": [
-            {
-                "column": fk.column,
-                "references": fk.references,
-                "referenced_column": fk.referenced_column,
-                "nullable": fk.nullable,
-            }
-            for fk in dataset.foreign_keys
-        ],
     }
 
 

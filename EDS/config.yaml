@@ -1,6 +1,36 @@
-cron_interval_minutes: 1
+# ────────────────────────────────────────────────────────────────────────
+# PRODUCTION MODE — Multi-domain, daily cron at specific time
+# ────────────────────────────────────────────────────────────────────────
+# domains:
+#   - domain: retail
+#     project_dir: my-shop
+#     seed: 42
+#     start_date: '2026-01-01'
+#     end_date: '2026-12-31'
+#     cron_daily_time: '12:00'
+
+#   - domain: healthcare
+#     project_dir: my-hospital
+#     seed: 42
+#     start_date: '2026-01-01'
+#     end_date: '2026-12-31'
+#     cron_daily_time: '12:00'
+
+# ────────────────────────────────────────────────────────────────────────
+# DEVELOPMENT / TEST MODE — Single domain, minute-interval cron
+# Uncomment this section and comment out the 'domains' block above for testing
+# ────────────────────────────────────────────────────────────────────────
+# cron_interval_minutes: 1
+# domain: retail                    # or 'healthcare'
+# project_dir: my-shop              # or 'my-hospital'
+# seed: 42
+# start_date: '2026-01-01'
+# end_date: '2026-01-02'
+
+# Alternative test mode for healthcare:
+cron_interval_minutes: 5
 domain: healthcare
-end_date: '2026-01-05'
-project_dir: my-new-hospital
+project_dir: my-hospital
 seed: 42
 start_date: '2026-01-01'
+end_date: '2026-01-02'

@@ -14,8 +14,7 @@
       "country_code",
       "country_code_3",
       "country_name"
-    ],
-    "foreign_keys": []
+    ]
   },
   "states": {
     "columns": {
@@ -25,15 +24,7 @@
       "state_name": "String"
     },
     "primary_key": "state_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "country_id",
-        "references": "countries",
-        "referenced_column": "country_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "cities": {
     "columns": {
@@ -47,21 +38,7 @@
       "timezone": "String"
     },
     "primary_key": "city_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "state_id",
-        "references": "states",
-        "referenced_column": "state_id",
-        "nullable": false
-      },
-      {
-        "column": "country_id",
-        "references": "countries",
-        "referenced_column": "country_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "payment_methods": {
     "columns": {
@@ -76,8 +53,7 @@
     "primary_key": "payment_method_id",
     "unique_columns": [
       "method_code"
-    ],
-    "foreign_keys": []
+    ]
   },
   "shipping_methods": {
     "columns": {
@@ -95,8 +71,7 @@
     "primary_key": "shipping_method_id",
     "unique_columns": [
       "method_code"
-    ],
-    "foreign_keys": []
+    ]
   },
   "tax_codes": {
     "columns": {
@@ -108,15 +83,7 @@
       "is_active": "Boolean"
     },
     "primary_key": "tax_code_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "country_id",
-        "references": "countries",
-        "referenced_column": "country_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "coupon_types": {
     "columns": {
@@ -132,8 +99,7 @@
     "primary_key": "coupon_type_id",
     "unique_columns": [
       "coupon_code_prefix"
-    ],
-    "foreign_keys": []
+    ]
   },
   "return_reasons": {
     "columns": {
@@ -148,8 +114,7 @@
     "unique_columns": [
       "reason_code",
       "reason_name"
-    ],
-    "foreign_keys": []
+    ]
   },
   "suppliers": {
     "columns": {
@@ -170,20 +135,6 @@
     "primary_key": "supplier_id",
     "unique_columns": [
       "supplier_code"
-    ],
-    "foreign_keys": [
-      {
-        "column": "country_id",
-        "references": "countries",
-        "referenced_column": "country_id",
-        "nullable": false
-      },
-      {
-        "column": "city_id",
-        "references": "cities",
-        "referenced_column": "city_id",
-        "nullable": false
-      }
     ]
   },
   "warehouses": {
@@ -202,26 +153,6 @@
     "primary_key": "warehouse_id",
     "unique_columns": [
       "warehouse_code"
-    ],
-    "foreign_keys": [
-      {
-        "column": "city_id",
-        "references": "cities",
-        "referenced_column": "city_id",
-        "nullable": false
-      },
-      {
-        "column": "state_id",
-        "references": "states",
-        "referenced_column": "state_id",
-        "nullable": false
-      },
-      {
-        "column": "country_id",
-        "references": "countries",
-        "referenced_column": "country_id",
-        "nullable": false
-      }
     ]
   },
   "categories": {
@@ -238,14 +169,6 @@
     "unique_columns": [
       "category_code",
       "category_path"
-    ],
-    "foreign_keys": [
-      {
-        "column": "parent_category_id",
-        "references": "categories",
-        "referenced_column": "category_id",
-        "nullable": true
-      }
     ]
   },
   "brands": {
@@ -260,14 +183,6 @@
     "unique_columns": [
       "brand_code",
       "brand_name"
-    ],
-    "foreign_keys": [
-      {
-        "column": "country_id",
-        "references": "countries",
-        "referenced_column": "country_id",
-        "nullable": false
-      }
     ]
   },
   "products": {
@@ -295,32 +210,6 @@
     "primary_key": "product_id",
     "unique_columns": [
       "sku"
-    ],
-    "foreign_keys": [
-      {
-        "column": "category_id",
-        "references": "categories",
-        "referenced_column": "category_id",
-        "nullable": false
-      },
-      {
-        "column": "brand_id",
-        "references": "brands",
-        "referenced_column": "brand_id",
-        "nullable": false
-      },
-      {
-        "column": "supplier_id",
-        "references": "suppliers",
-        "referenced_column": "supplier_id",
-        "nullable": false
-      },
-      {
-        "column": "tax_code_id",
-        "references": "tax_codes",
-        "referenced_column": "tax_code_id",
-        "nullable": false
-      }
     ]
   },
   "inventory": {
@@ -335,21 +224,7 @@
       "unit_cost": "Float64"
     },
     "primary_key": "inventory_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "product_id",
-        "references": "products",
-        "referenced_column": "product_id",
-        "nullable": false
-      },
-      {
-        "column": "warehouse_id",
-        "references": "warehouses",
-        "referenced_column": "warehouse_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "customers": {
     "columns": {
@@ -383,8 +258,7 @@
       "customer_number",
       "email",
       "phone"
-    ],
-    "foreign_keys": []
+    ]
   },
   "customer_addresses": {
     "columns": {
@@ -405,33 +279,7 @@
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
     "primary_key": "address_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      },
-      {
-        "column": "city_id",
-        "references": "cities",
-        "referenced_column": "city_id",
-        "nullable": false
-      },
-      {
-        "column": "state_id",
-        "references": "states",
-        "referenced_column": "state_id",
-        "nullable": false
-      },
-      {
-        "column": "country_id",
-        "references": "countries",
-        "referenced_column": "country_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "customer_preferences": {
     "columns": {
@@ -450,14 +298,6 @@
     "primary_key": "preference_id",
     "unique_columns": [
       "customer_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      }
     ]
   },
   "customer_loyalty": {
@@ -476,14 +316,6 @@
     "unique_columns": [
       "customer_id",
       "loyalty_number"
-    ],
-    "foreign_keys": [
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      }
     ]
   },
   "customer_personas": {
@@ -506,14 +338,6 @@
     "primary_key": "persona_id",
     "unique_columns": [
       "customer_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      }
     ]
   },
   "sessions": {
@@ -539,33 +363,7 @@
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
     "primary_key": "session_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      },
-      {
-        "column": "country_id",
-        "references": "countries",
-        "referenced_column": "country_id",
-        "nullable": false
-      },
-      {
-        "column": "state_id",
-        "references": "states",
-        "referenced_column": "state_id",
-        "nullable": false
-      },
-      {
-        "column": "city_id",
-        "references": "cities",
-        "referenced_column": "city_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "category_views": {
     "columns": {
@@ -580,27 +378,7 @@
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
     "primary_key": "category_view_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "session_id",
-        "references": "sessions",
-        "referenced_column": "session_id",
-        "nullable": false
-      },
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      },
-      {
-        "column": "category_id",
-        "references": "categories",
-        "referenced_column": "category_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "search_history": {
     "columns": {
@@ -617,33 +395,7 @@
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
     "primary_key": "search_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "session_id",
-        "references": "sessions",
-        "referenced_column": "session_id",
-        "nullable": false
-      },
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      },
-      {
-        "column": "category_view_id",
-        "references": "category_views",
-        "referenced_column": "category_view_id",
-        "nullable": false
-      },
-      {
-        "column": "category_id",
-        "references": "categories",
-        "referenced_column": "category_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "product_views": {
     "columns": {
@@ -661,45 +413,7 @@
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
     "primary_key": "product_view_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "session_id",
-        "references": "sessions",
-        "referenced_column": "session_id",
-        "nullable": false
-      },
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      },
-      {
-        "column": "category_view_id",
-        "references": "category_views",
-        "referenced_column": "category_view_id",
-        "nullable": false
-      },
-      {
-        "column": "search_id",
-        "references": "search_history",
-        "referenced_column": "search_id",
-        "nullable": true
-      },
-      {
-        "column": "category_id",
-        "references": "categories",
-        "referenced_column": "category_id",
-        "nullable": false
-      },
-      {
-        "column": "product_id",
-        "references": "products",
-        "referenced_column": "product_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "wishlists": {
     "columns": {
@@ -712,27 +426,7 @@
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
     "primary_key": "wishlist_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      },
-      {
-        "column": "product_view_id",
-        "references": "product_views",
-        "referenced_column": "product_view_id",
-        "nullable": false
-      },
-      {
-        "column": "product_id",
-        "references": "products",
-        "referenced_column": "product_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "shopping_carts": {
     "columns": {
@@ -747,20 +441,6 @@
     "primary_key": "cart_id",
     "unique_columns": [
       "session_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      },
-      {
-        "column": "session_id",
-        "references": "sessions",
-        "referenced_column": "session_id",
-        "nullable": false
-      }
     ]
   },
   "cart_items": {
@@ -781,38 +461,6 @@
     "unique_columns": [
       "cart_id",
       "product_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "cart_id",
-        "references": "shopping_carts",
-        "referenced_column": "cart_id",
-        "nullable": false
-      },
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      },
-      {
-        "column": "product_id",
-        "references": "products",
-        "referenced_column": "product_id",
-        "nullable": false
-      },
-      {
-        "column": "product_view_id",
-        "references": "product_views",
-        "referenced_column": "product_view_id",
-        "nullable": false
-      },
-      {
-        "column": "wishlist_id",
-        "references": "wishlists",
-        "referenced_column": "wishlist_id",
-        "nullable": true
-      }
     ]
   },
   "checkout": {
@@ -838,38 +486,6 @@
     "primary_key": "checkout_id",
     "unique_columns": [
       "cart_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "cart_id",
-        "references": "shopping_carts",
-        "referenced_column": "cart_id",
-        "nullable": false
-      },
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      },
-      {
-        "column": "session_id",
-        "references": "sessions",
-        "referenced_column": "session_id",
-        "nullable": false
-      },
-      {
-        "column": "shipping_address_id",
-        "references": "customer_addresses",
-        "referenced_column": "address_id",
-        "nullable": false
-      },
-      {
-        "column": "billing_address_id",
-        "references": "customer_addresses",
-        "referenced_column": "address_id",
-        "nullable": false
-      }
     ]
   },
   "orders": {
@@ -896,44 +512,6 @@
       "order_number",
       "checkout_id",
       "cart_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "checkout_id",
-        "references": "checkout",
-        "referenced_column": "checkout_id",
-        "nullable": false
-      },
-      {
-        "column": "cart_id",
-        "references": "shopping_carts",
-        "referenced_column": "cart_id",
-        "nullable": false
-      },
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      },
-      {
-        "column": "session_id",
-        "references": "sessions",
-        "referenced_column": "session_id",
-        "nullable": false
-      },
-      {
-        "column": "shipping_address_id",
-        "references": "customer_addresses",
-        "referenced_column": "address_id",
-        "nullable": false
-      },
-      {
-        "column": "billing_address_id",
-        "references": "customer_addresses",
-        "referenced_column": "address_id",
-        "nullable": false
-      }
     ]
   },
   "order_lines": {
@@ -950,20 +528,6 @@
     "unique_columns": [
       "order_id",
       "product_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "order_id",
-        "references": "orders",
-        "referenced_column": "order_id",
-        "nullable": false
-      },
-      {
-        "column": "product_id",
-        "references": "products",
-        "referenced_column": "product_id",
-        "nullable": false
-      }
     ]
   },
   "order_status_history": {
@@ -975,15 +539,7 @@
       "status_timestamp": "Datetime(time_unit='us', time_zone=None)"
     },
     "primary_key": "history_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "order_id",
-        "references": "orders",
-        "referenced_column": "order_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "payments": {
     "columns": {
@@ -1004,20 +560,6 @@
     "unique_columns": [
       "payment_reference",
       "order_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "order_id",
-        "references": "orders",
-        "referenced_column": "order_id",
-        "nullable": false
-      },
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      }
     ]
   },
   "payment_status_history": {
@@ -1029,15 +571,7 @@
       "status_timestamp": "Datetime(time_unit='us', time_zone=None)"
     },
     "primary_key": "history_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "payment_id",
-        "references": "payments",
-        "referenced_column": "payment_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "shipments": {
     "columns": {
@@ -1061,26 +595,6 @@
       "tracking_number",
       "payment_id",
       "order_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "order_id",
-        "references": "orders",
-        "referenced_column": "order_id",
-        "nullable": false
-      },
-      {
-        "column": "payment_id",
-        "references": "payments",
-        "referenced_column": "payment_id",
-        "nullable": false
-      },
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      }
     ]
   },
   "shipment_items": {
@@ -1095,26 +609,6 @@
     "primary_key": "shipment_item_id",
     "unique_columns": [
       "order_line_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "shipment_id",
-        "references": "shipments",
-        "referenced_column": "shipment_id",
-        "nullable": false
-      },
-      {
-        "column": "order_line_id",
-        "references": "order_lines",
-        "referenced_column": "order_line_id",
-        "nullable": false
-      },
-      {
-        "column": "product_id",
-        "references": "products",
-        "referenced_column": "product_id",
-        "nullable": false
-      }
     ]
   },
   "shipment_status_history": {
@@ -1126,15 +620,7 @@
       "status_timestamp": "Datetime(time_unit='us', time_zone=None)"
     },
     "primary_key": "history_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "shipment_id",
-        "references": "shipments",
-        "referenced_column": "shipment_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "returns": {
     "columns": {
@@ -1155,26 +641,6 @@
     "unique_columns": [
       "return_number",
       "shipment_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "shipment_id",
-        "references": "shipments",
-        "referenced_column": "shipment_id",
-        "nullable": false
-      },
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      },
-      {
-        "column": "return_reason",
-        "references": "return_reasons",
-        "referenced_column": "reason_code",
-        "nullable": false
-      }
     ]
   },
   "return_items": {
@@ -1190,32 +656,6 @@
     "primary_key": "return_item_id",
     "unique_columns": [
       "shipment_item_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "return_id",
-        "references": "returns",
-        "referenced_column": "return_id",
-        "nullable": false
-      },
-      {
-        "column": "shipment_item_id",
-        "references": "shipment_items",
-        "referenced_column": "shipment_item_id",
-        "nullable": false
-      },
-      {
-        "column": "order_line_id",
-        "references": "order_lines",
-        "referenced_column": "order_line_id",
-        "nullable": false
-      },
-      {
-        "column": "product_id",
-        "references": "products",
-        "referenced_column": "product_id",
-        "nullable": false
-      }
     ]
   },
   "return_status_history": {
@@ -1227,15 +667,7 @@
       "status_timestamp": "Datetime(time_unit='us', time_zone=None)"
     },
     "primary_key": "history_id",
-    "unique_columns": [],
-    "foreign_keys": [
-      {
-        "column": "return_id",
-        "references": "returns",
-        "referenced_column": "return_id",
-        "nullable": false
-      }
-    ]
+    "unique_columns": []
   },
   "reviews": {
     "columns": {
@@ -1256,38 +688,6 @@
     "unique_columns": [
       "review_number",
       "shipment_item_id"
-    ],
-    "foreign_keys": [
-      {
-        "column": "shipment_item_id",
-        "references": "shipment_items",
-        "referenced_column": "shipment_item_id",
-        "nullable": false
-      },
-      {
-        "column": "shipment_id",
-        "references": "shipments",
-        "referenced_column": "shipment_id",
-        "nullable": false
-      },
-      {
-        "column": "order_id",
-        "references": "orders",
-        "referenced_column": "order_id",
-        "nullable": false
-      },
-      {
-        "column": "product_id",
-        "references": "products",
-        "referenced_column": "product_id",
-        "nullable": false
-      },
-      {
-        "column": "customer_id",
-        "references": "customers",
-        "referenced_column": "customer_id",
-        "nullable": false
-      }
     ]
   }
 }

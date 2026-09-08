@@ -396,15 +396,6 @@ def _export_daily_data(adapter: SQLiteAdapter, project_dir: Path, domain: str, t
                 "columns": {col: str(dtype) for col, dtype in ds.columns.items()},
                 "primary_key": ds.primary_key,
                 "unique_columns": list(ds.unique_columns),
-                "foreign_keys": [
-                    {
-                        "column": fk.column,
-                        "references": fk.references,
-                        "referenced_column": fk.referenced_column,
-                        "nullable": fk.nullable,
-                    }
-                    for fk in ds.foreign_keys
-                ],
             }
         else:
             # Fallback for any datasets not in the registry
