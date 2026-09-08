@@ -251,10 +251,10 @@ def _check_identities(datasets: Mapping[str, pl.DataFrame]) -> list[ValidationIs
             continue
         if frame.is_empty():
             continue
-        for column, rule in (
-            (declaration.primary_key, "duplicate_identifier"),
-            *((unique, "duplicate_business_key") for unique in declaration.unique_columns),
-        ):
+        
+        # Check primary key (composite or single)
+        pk_cols = declaration.primary_key if isinstance(declaration.primary_key, list) else [declaration.primary_key]
+        for column in pk_cols:
             if column not in frame.columns:
                 continue
             values = frame[column].drop_nulls()
@@ -263,8 +263,38 @@ def _check_identities(datasets: Mapping[str, pl.DataFrame]) -> list[ValidationIs
                 issues.append(
                     ValidationIssue(
                         name,
-                        rule,
+                        "duplicate_identifier",
                         f"{column} repeats {repeated} value(s) across the accumulated history",
                     )
                 )
+        
+        # Check unique columns - composite or single
+        unique_cols = list(declaration.unique_columns)
+        if unique_cols:
+            if len(unique_cols) == 1:
+                column = unique_cols[0]
+                if column in frame.columns:
+                    values = frame[column].drop_nulls()
+                    repeated = values.len() - values.n_unique()
+                    if repeated:
+                        issues.append(
+                            ValidationIssue(
+                                name,
+                                "duplicate_business_key",
+                                f"{column} repeats {repeated} value(s) across the accumulated history",
+                            )
+                        )
+            else:
+                # Composite unique constraint
+                if all(col in frame.columns for col in unique_cols):
+                    subset = frame.select(unique_cols).drop_nulls()
+                    repeated = subset.height - subset.n_unique()
+                    if repeated:
+                        issues.append(
+                            ValidationIssue(
+                                name,
+                                "duplicate_business_key",
+                                f"{unique_cols} repeats {repeated} value(s) across the accumulated history",
+                            )
+                        )
     return issues

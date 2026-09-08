@@ -511,10 +511,18 @@ def _personas_for(
         waiting = customers
     else:
         assigned = known
+        # Anti-join to find customers without personas
         waiting = customers.join(known.select("customer_id"), on="customer_id", how="anti")
 
     if waiting.is_empty():
         return assigned
+
+    # Ensure waiting has all columns required by generate_personas
+    required_cols = ["customer_id", "registration_date", "created_at"]
+    missing_cols = [col for col in required_cols if col not in waiting.columns]
+    if missing_cols:
+        # Fallback: re-fetch from upstream customers if join dropped columns
+        waiting = customers.join(waiting.select("customer_id"), on="customer_id", how="semi")
 
     fresh = generate_personas(
         config.customers.model_copy(update={"reference_date": context.business_date}),

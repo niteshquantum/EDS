@@ -92,35 +92,64 @@ def validate_primary_key(dataset: Dataset, frame: pl.DataFrame) -> list[Validati
     """
     issues: list[ValidationIssue] = []
     key = dataset.primary_key
-    if key not in frame.columns:
-        return [ValidationIssue(dataset.name, "missing_primary_key", f"column {key!r} is absent")]
+    pk_cols = key if isinstance(key, list) else [key]
+    
+    # Check all primary key columns exist
+    missing = [col for col in pk_cols if col not in frame.columns]
+    if missing:
+        return [ValidationIssue(dataset.name, "missing_primary_key", f"column(s) {missing!r} are absent")]
 
-    null_count = int(frame[key].null_count())
-    if null_count:
-        issues.append(
-            ValidationIssue(dataset.name, "null_primary_key", f"{null_count} null {key} value(s)")
-        )
+    # Check for nulls in any PK column
+    for col in pk_cols:
+        null_count = int(frame[col].null_count())
+        if null_count:
+            issues.append(
+                ValidationIssue(dataset.name, "null_primary_key", f"{null_count} null {col} value(s)")
+            )
 
-    duplicates = frame.height - int(frame[key].n_unique())
+    # Check for duplicate composite/single primary keys
+    if len(pk_cols) == 1:
+        duplicates = frame.height - int(frame[pk_cols[0]].n_unique())
+    else:
+        duplicates = frame.height - int(frame.select(pk_cols).n_unique())
     if duplicates:
         issues.append(
             ValidationIssue(
-                dataset.name, "duplicate_primary_key", f"{duplicates} duplicate {key} value(s)"
+                dataset.name, "duplicate_primary_key", f"{duplicates} duplicate {pk_cols} value(s)"
             )
         )
 
-    for column in dataset.unique_columns:
-        if column not in frame.columns:
-            continue
-        repeated = frame.height - int(frame[column].n_unique())
-        if repeated:
+    # Check unique columns - if multiple, treat as composite unique constraint
+    unique_cols = list(dataset.unique_columns)
+    if unique_cols:
+        missing_uc = [col for col in unique_cols if col not in frame.columns]
+        if missing_uc:
             issues.append(
-                ValidationIssue(
-                    dataset.name,
-                    "duplicate_unique_column",
-                    f"{repeated} duplicate {column} value(s)",
-                )
+                ValidationIssue(dataset.name, "missing_unique_column", f"column(s) {missing_uc!r} are absent")
             )
+        else:
+            if len(unique_cols) == 1:
+                col = unique_cols[0]
+                repeated = frame.height - int(frame[col].n_unique())
+                if repeated:
+                    issues.append(
+                        ValidationIssue(
+                            dataset.name,
+                            "duplicate_unique_column",
+                            f"{repeated} duplicate {col} value(s)",
+                        )
+                    )
+            else:
+                # Composite unique constraint
+                repeated = frame.height - int(frame.select(unique_cols).n_unique())
+                if repeated:
+                    issues.append(
+                        ValidationIssue(
+                            dataset.name,
+                            "duplicate_unique_composite",
+                            f"{repeated} duplicate {unique_cols} value(s)",
+                        )
+                    )
     return issues
 
 

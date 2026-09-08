@@ -86,15 +86,15 @@ CART_ITEMS = Dataset(
         "added_at": pl.Datetime("us"),
         "removed_at": pl.Datetime("us"),
     },
-    primary_key=["cart_id", "product_id"],
+    primary_key="cart_item_id",
     foreign_keys=(
         ForeignKey("cart_id", "shopping_carts", "cart_id"),
         ForeignKey("customer_id", "customers", "customer_id"),
         ForeignKey("product_id", "products", "product_id"),
         ForeignKey("product_view_id", "product_views", "product_view_id"),
-        # Only populated when the product came from the wishlist.
         ForeignKey("wishlist_id", "wishlists", "wishlist_id", nullable=True),
     ),
+    unique_columns=("cart_id", "product_id"),
 )
 
 CHECKOUT = Dataset(
@@ -174,11 +174,12 @@ ORDER_LINES = Dataset(
         "line_total": pl.Float64(),
         "created_at": pl.Datetime("us"),
     },
-    primary_key=["order_id", "product_id"],
+    primary_key="order_line_id",
     foreign_keys=(
         ForeignKey("order_id", "orders", "order_id"),
         ForeignKey("product_id", "products", "product_id"),
     ),
+    unique_columns=("order_id", "product_id"),
 )
 
 ORDER_STATUS_HISTORY = Dataset(

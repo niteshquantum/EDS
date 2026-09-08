@@ -57,7 +57,7 @@ PROVIDER_DEPARTMENTS = Dataset(
         "effective_date": pl.Date(),
         "created_at": pl.Datetime("us"),
     },
-    primary_key=["provider_id", "department_id"],
+    primary_key="provider_department_id",
     foreign_keys=(
         ForeignKey("provider_id", "providers", "provider_id"),
         ForeignKey("department_id", "departments", "department_id"),
@@ -75,7 +75,7 @@ PROVIDER_SPECIALTIES = Dataset(
         "end_date": pl.Date(),
         "created_at": pl.Datetime("us"),
     },
-    primary_key=["provider_id", "specialty_id"],
+    primary_key="provider_specialty_id",
     foreign_keys=(
         ForeignKey("provider_id", "providers", "provider_id"),
         ForeignKey("specialty_id", "specialties", "specialty_id"),

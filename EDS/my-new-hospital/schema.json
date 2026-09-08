@@ -211,10 +211,7 @@
       "effective_date": "Date",
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": [
-      "provider_id",
-      "department_id"
-    ],
+    "primary_key": "provider_department_id",
     "unique_columns": [],
     "foreign_keys": [
       {
@@ -241,10 +238,7 @@
       "end_date": "Date",
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": [
-      "provider_id",
-      "specialty_id"
-    ],
+    "primary_key": "provider_specialty_id",
     "unique_columns": [],
     "foreign_keys": [
       {
