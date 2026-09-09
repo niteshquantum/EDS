@@ -408,6 +408,9 @@ def _export_daily_data(adapter: SQLiteAdapter, project_dir: Path, domain: str, t
 
         if name in master_tables or name in scd_tables:
             dest = output_dir / f"{name}.parquet"
+            if name in scd_tables:
+                # For SCD tables, export only rows whose effective_date matches the target date
+                df = df.filter(pl.col("effective_date") == target_date)
             df.write_parquet(dest, compression="snappy")
             continue
 

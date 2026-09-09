@@ -28,9 +28,9 @@
 # end_date: '2026-01-02'
 
 # Alternative test mode for healthcare:
-cron_interval_minutes: 5
+cron_interval_minutes: 1
 domain: healthcare
 project_dir: my-hospital
 seed: 42
 start_date: '2026-01-01'
-end_date: '2026-01-02'
+end_date: '2026-01-03'

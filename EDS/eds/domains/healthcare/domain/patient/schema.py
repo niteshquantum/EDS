@@ -66,7 +66,7 @@ PATIENT_ADDRESSES = Dataset(
         "end_date": pl.Date(),
         "created_at": pl.Datetime("us"),
     },
-    primary_key=["patient_id", "address_type"],
+    primary_key=["patient_id", "address_id"],
     foreign_keys=(
         ForeignKey("patient_id", "patients", "patient_id"),
         ForeignKey("city_id", "cities", "city_id"),
@@ -89,7 +89,7 @@ PATIENT_INSURANCE = Dataset(
         "end_date": pl.Date(),
         "created_at": pl.Datetime("us"),
     },
-    primary_key=["patient_id", "insurance_plan_id"],
+    primary_key=["insurance_id", "effective_date"],
     foreign_keys=(
         ForeignKey("patient_id", "patients", "patient_id"),
         ForeignKey("insurance_plan_id", "insurance_plans", "insurance_plan_id"),

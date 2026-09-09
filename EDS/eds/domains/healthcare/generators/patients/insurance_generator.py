@@ -42,7 +42,7 @@ def generate_insurance(
             "expiration_date": expiration_date,
             "is_primary": True,
             "end_date": None,
-            "created_at": datetime.strptime(effective_date, "%Y-%m-%d"),
+            "created_at": datetime.combine(config.reference_date, datetime.min.time()),
         })
         insurance_id += 1
 

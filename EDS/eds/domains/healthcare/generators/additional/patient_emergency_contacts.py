@@ -48,7 +48,7 @@ def generate_patient_emergency_contacts(
             "phone_number": encode_hash(str(f"+91987654321{i % 10}")),
             "email": encode_hash(str(f"contact{i + 1}@example.com")),
             "is_primary": True,
-            "created_at": datetime.strptime(pat["registration_date"].isoformat(), "%Y-%m-%d"),
+            "created_at": datetime.combine(config.patients.reference_date, datetime.min.time()),
         })
 
     return pl.DataFrame(rows)

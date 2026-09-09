@@ -148,120 +148,6 @@
       "facility_code"
     ]
   },
-  "patients": {
-    "columns": {
-      "patient_id": "Int64",
-      "patient_number": "String",
-      "first_name": "String",
-      "last_name": "String",
-      "full_name": "String",
-      "gender": "String",
-      "date_of_birth": "Date",
-      "email": "String",
-      "phone": "String",
-      "registration_date": "Date",
-      "status": "String",
-      "insurance_type": "String",
-      "primary_facility_id": "Int64",
-      "effective_date": "Date",
-      "end_date": "Date",
-      "created_at": "Datetime(time_unit='us', time_zone=None)",
-      "updated_at": "Datetime(time_unit='us', time_zone=None)"
-    },
-    "primary_key": "patient_id",
-    "unique_columns": [
-      "patient_number",
-      "email",
-      "phone"
-    ]
-  },
-  "patient_addresses": {
-    "columns": {
-      "address_id": "Int64",
-      "patient_id": "Int64",
-      "address_type": "String",
-      "line1": "String",
-      "line2": "String",
-      "city_id": "Int64",
-      "state_id": "Int64",
-      "country_id": "Int64",
-      "postal_code": "String",
-      "is_primary": "Boolean",
-      "latitude": "Float64",
-      "longitude": "Float64",
-      "effective_date": "Date",
-      "end_date": "Date",
-      "created_at": "Datetime(time_unit='us', time_zone=None)"
-    },
-    "primary_key": [
-      "patient_id",
-      "address_type"
-    ],
-    "unique_columns": []
-  },
-  "patient_insurance": {
-    "columns": {
-      "insurance_id": "Int64",
-      "patient_id": "Int64",
-      "insurance_plan_id": "Int64",
-      "policy_number": "String",
-      "group_number": "String",
-      "effective_date": "Date",
-      "expiration_date": "Date",
-      "is_primary": "Boolean",
-      "end_date": "Date",
-      "created_at": "Datetime(time_unit='us', time_zone=None)"
-    },
-    "primary_key": [
-      "patient_id",
-      "insurance_plan_id"
-    ],
-    "unique_columns": [
-      "patient_id"
-    ]
-  },
-  "patient_allergies": {
-    "columns": {
-      "allergy_id": "Int64",
-      "patient_id": "Int64",
-      "allergen": "String",
-      "severity": "String",
-      "reaction": "String",
-      "status": "String",
-      "recorded_at": "Date",
-      "created_at": "Datetime(time_unit='us', time_zone=None)"
-    },
-    "primary_key": "allergy_id",
-    "unique_columns": []
-  },
-  "immunizations": {
-    "columns": {
-      "immunization_id": "Int64",
-      "patient_id": "Int64",
-      "vaccine_name": "String",
-      "dose_number": "Int64",
-      "administered_at": "Date",
-      "administered_by": "Int64",
-      "site": "String",
-      "lot_number": "String"
-    },
-    "primary_key": "immunization_id",
-    "unique_columns": []
-  },
-  "patient_emergency_contacts": {
-    "columns": {
-      "contact_id": "Int64",
-      "patient_id": "Int64",
-      "contact_name": "String",
-      "relationship": "String",
-      "phone_number": "String",
-      "email": "String",
-      "is_primary": "Boolean",
-      "created_at": "Datetime(time_unit='us', time_zone=None)"
-    },
-    "primary_key": "contact_id",
-    "unique_columns": []
-  },
   "providers": {
     "columns": {
       "provider_id": "Int64",
@@ -312,6 +198,120 @@
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
     "primary_key": "provider_specialty_id",
+    "unique_columns": []
+  },
+  "patients": {
+    "columns": {
+      "patient_id": "Int64",
+      "patient_number": "String",
+      "first_name": "String",
+      "last_name": "String",
+      "full_name": "String",
+      "gender": "String",
+      "date_of_birth": "Date",
+      "email": "String",
+      "phone": "String",
+      "registration_date": "Date",
+      "status": "String",
+      "insurance_type": "String",
+      "primary_facility_id": "Int64",
+      "effective_date": "Date",
+      "end_date": "Date",
+      "created_at": "Datetime(time_unit='us', time_zone=None)",
+      "updated_at": "Datetime(time_unit='us', time_zone=None)"
+    },
+    "primary_key": "patient_id",
+    "unique_columns": [
+      "patient_number",
+      "email",
+      "phone"
+    ]
+  },
+  "patient_addresses": {
+    "columns": {
+      "address_id": "Int64",
+      "patient_id": "Int64",
+      "address_type": "String",
+      "line1": "String",
+      "line2": "String",
+      "city_id": "Int64",
+      "state_id": "Int64",
+      "country_id": "Int64",
+      "postal_code": "String",
+      "is_primary": "Boolean",
+      "latitude": "Float64",
+      "longitude": "Float64",
+      "effective_date": "Date",
+      "end_date": "Date",
+      "created_at": "Datetime(time_unit='us', time_zone=None)"
+    },
+    "primary_key": [
+      "patient_id",
+      "address_id"
+    ],
+    "unique_columns": []
+  },
+  "patient_insurance": {
+    "columns": {
+      "insurance_id": "Int64",
+      "patient_id": "Int64",
+      "insurance_plan_id": "Int64",
+      "policy_number": "String",
+      "group_number": "String",
+      "effective_date": "Date",
+      "expiration_date": "Date",
+      "is_primary": "Boolean",
+      "end_date": "Date",
+      "created_at": "Datetime(time_unit='us', time_zone=None)"
+    },
+    "primary_key": [
+      "insurance_id",
+      "effective_date"
+    ],
+    "unique_columns": [
+      "patient_id"
+    ]
+  },
+  "patient_allergies": {
+    "columns": {
+      "allergy_id": "Int64",
+      "patient_id": "Int64",
+      "allergen": "String",
+      "severity": "String",
+      "reaction": "String",
+      "status": "String",
+      "recorded_at": "Date",
+      "created_at": "Datetime(time_unit='us', time_zone=None)"
+    },
+    "primary_key": "allergy_id",
+    "unique_columns": []
+  },
+  "immunizations": {
+    "columns": {
+      "immunization_id": "Int64",
+      "patient_id": "Int64",
+      "vaccine_name": "String",
+      "dose_number": "Int64",
+      "administered_at": "Date",
+      "administered_by": "Int64",
+      "site": "String",
+      "lot_number": "String"
+    },
+    "primary_key": "immunization_id",
+    "unique_columns": []
+  },
+  "patient_emergency_contacts": {
+    "columns": {
+      "contact_id": "Int64",
+      "patient_id": "Int64",
+      "contact_name": "String",
+      "relationship": "String",
+      "phone_number": "String",
+      "email": "String",
+      "is_primary": "Boolean",
+      "created_at": "Datetime(time_unit='us', time_zone=None)"
+    },
+    "primary_key": "contact_id",
     "unique_columns": []
   },
   "encounters": {

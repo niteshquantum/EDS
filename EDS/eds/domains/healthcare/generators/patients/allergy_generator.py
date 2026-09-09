@@ -36,7 +36,7 @@ def generate_allergies(
                     "reaction": rng.choice(["RASH", "SWELLING", "ANAPHYLAXIS", "NAUSEA", "VOMITING", "DIARRHEA", "HIVES", "ITCHING", "WHEEZING", "COUGH", "FEVER", "HEADACHE", "DIZZINESS", "SHORTNESS_OF_BREATH", "CHEST_PAIN"]),
                     "status": "ACTIVE",
                     "recorded_at": recorded_at,
-                    "created_at": datetime.strptime(recorded_at, "%Y-%m-%d"),
+                    "created_at": datetime.combine(config.reference_date, datetime.min.time()),
                 })
                 allergy_id += 1
 
