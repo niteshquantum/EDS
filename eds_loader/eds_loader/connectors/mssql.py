@@ -307,12 +307,12 @@ class MSSQLConnector(BaseSQLConnector):
             f"CREATE TABLE {table_ref} (\n    {col_defs}\n)"
         )
 
-    def _upsert_sql(self, table_name: str, df: pl.DataFrame, pk_col: str) -> str:
+    def _upsert_sql(self, table_name: str, df: pl.DataFrame, pk_cols: set[str]) -> str:
         """MSSQL T-SQL MERGE statement for upsert."""
         cols = df.columns
         quoted_cols = ", ".join(self._quote(c) for c in cols)
         source_cols_named = ", ".join(f"source.{self._quote(c)}" for c in cols)
-        non_pk = [c for c in cols if c != pk_col]
+        non_pk = [c for c in cols if c not in pk_cols]
         placeholders = ", ".join(["?"] * len(cols))
 
         if non_pk:
@@ -321,13 +321,17 @@ class MSSQLConnector(BaseSQLConnector):
             )
             matched_clause = f"WHEN MATCHED THEN UPDATE SET {update_set}"
         else:
-            # Only a PK column \u2014 nothing to update; skip MATCHED branch.
+            # All columns are PKs — nothing to update; skip MATCHED branch.
             matched_clause = ""
 
+        # Build composite ON condition for all PK columns
+        on_condition = " AND ".join(
+            f"target.{self._quote(c)} = source.{self._quote(c)}" for c in pk_cols
+        )
         merge = (
             f"MERGE {self._table_ref(table_name)} AS target "
             f"USING (VALUES ({placeholders})) AS source ({quoted_cols}) "
-            f"ON target.{self._quote(pk_col)} = source.{self._quote(pk_col)} "
+            f"ON {on_condition} "
         )
         if matched_clause:
             merge += matched_clause + " "

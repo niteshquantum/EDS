@@ -159,6 +159,27 @@ class MySQLConnector(BaseSQLConnector):
                 autocommit=False,
             )
             return self._conn
+        except _pymysql.err.OperationalError as exc:
+            errno = exc.args[0] if exc.args else 0
+            if errno == 1049:
+                # MySQL error 1049: "Unknown database '...'"
+                # The database does not exist and eds_user likely lacks
+                # CREATE DATABASE privilege. It must be created manually
+                # by a MySQL admin before the loader can run.
+                raise LoadError(
+                    f"MySQL database '{self._database}' does not exist on "
+                    f"{self._host}:{self._port}.\n"
+                    f"Ask your MySQL admin to run:\n"
+                    f"  CREATE DATABASE `{self._database}` "
+                    f"CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\n"
+                    f"  GRANT ALL PRIVILEGES ON `{self._database}`.* "
+                    f"TO '{self._user}'@'%';\n"
+                    f"  FLUSH PRIVILEGES;"
+                ) from exc
+            raise LoadError(
+                f"Cannot connect to MySQL at "
+                f"{self._user}@{self._host}:{self._port}/{self._database}: {exc}"
+            ) from exc
         except Exception as exc:
             raise LoadError(
                 f"Cannot connect to MySQL at "
@@ -209,10 +230,15 @@ class MySQLConnector(BaseSQLConnector):
         """Re-enable FK enforcement after all tables are written."""
         cursor.execute("SET FOREIGN_KEY_CHECKS = 1")
 
-    def _upsert_sql(self, table_name: str, df: pl.DataFrame, pk_col: str) -> str:
-        """MySQL: INSERT ... ON DUPLICATE KEY UPDATE ..."""
+    def _upsert_sql(self, table_name: str, df: pl.DataFrame, pk_cols: set[str]) -> str:
+        """MySQL: INSERT ... ON DUPLICATE KEY UPDATE ...
+
+        All columns in *pk_cols* are excluded from the UPDATE SET so that
+        primary-key columns (including composite PK members like effective_date
+        in SCD tables) are never overwritten by the upsert.
+        """
         quoted_cols = ", ".join(self._quote(c) for c in df.columns)
-        non_pk = [c for c in df.columns if c != pk_col]
+        non_pk = [c for c in df.columns if c not in pk_cols]
         placeholders = ", ".join(["%s"] * len(df.columns))
         if non_pk:
             update_set = ", ".join(
@@ -220,8 +246,9 @@ class MySQLConnector(BaseSQLConnector):
             )
             on_dup = f"ON DUPLICATE KEY UPDATE {update_set}"
         else:
-            # Only a PK column — treat duplicate as no-op.
-            on_dup = f"ON DUPLICATE KEY UPDATE {self._quote(pk_col)} = {self._quote(pk_col)}"
+            # All columns are PKs — treat duplicate as no-op using the first PK.
+            first_pk = next(iter(pk_cols))
+            on_dup = f"ON DUPLICATE KEY UPDATE {self._quote(first_pk)} = {self._quote(first_pk)}"
         return (
             f"INSERT INTO {self._table_ref(table_name)} ({quoted_cols}) "
             f"VALUES ({placeholders}) {on_dup}"

@@ -123,35 +123,37 @@ class BaseSQLConnector(abc.ABC):
         """
 
     @abc.abstractmethod
-    def _upsert_sql(self, table_name: str, df: pl.DataFrame, pk_col: str) -> str:
+    def _upsert_sql(self, table_name: str, df: pl.DataFrame, pk_cols: set[str]) -> str:
         """Return dialect-specific UPSERT SQL for bulk ``executemany``.
 
         The SQL must accept exactly ``len(df.columns)`` positional parameters
         (one per column, in ``df.columns`` order) and perform an INSERT when
         the primary key is new or an UPDATE of non-PK columns when it exists.
+        All columns in *pk_cols* must be excluded from the UPDATE SET so that
+        primary-key columns (including composite PK members) are never changed.
 
         Postgres::
 
             INSERT INTO "s"."t" (c1, c2, ...) VALUES (%s, %s, ...)
-            ON CONFLICT (pk) DO UPDATE SET c2 = EXCLUDED.c2, ...
+            ON CONFLICT (pk1, pk2) DO UPDATE SET c3 = EXCLUDED.c3, ...
 
         MySQL::
 
             INSERT INTO `db`.`t` (c1, c2, ...) VALUES (%s, %s, ...)
-            ON DUPLICATE KEY UPDATE c2 = VALUES(c2), ...
+            ON DUPLICATE KEY UPDATE c3 = VALUES(c3), ...
 
         MSSQL::
 
             MERGE [s].[t] AS target
             USING (VALUES (?,?,...)) AS source (c1, c2, ...)
-            ON target.pk = source.pk
-            WHEN MATCHED THEN UPDATE SET target.c2 = source.c2, ...
+            ON target.pk1 = source.pk1 AND target.pk2 = source.pk2
+            WHEN MATCHED THEN UPDATE SET target.c3 = source.c3, ...
             WHEN NOT MATCHED THEN INSERT (c1, c2, ...) VALUES (source.c1, ...);
 
         Args:
             table_name: Unquoted target table name.
             df: DataFrame whose columns define the SQL.
-            pk_col: Name of the primary key column.
+            pk_cols: Set of primary-key column names (one or more for composite PKs).
 
         Returns:
             A parameterised SQL string ready for ``cursor.executemany``.
@@ -235,6 +237,24 @@ class BaseSQLConnector(abc.ABC):
         return None
 
     @staticmethod
+    def _resolve_pk(schema_entry: dict[str, Any]) -> set[str]:
+        """Return the set of primary-key column names from a schema entry.
+
+        ``primary_key`` in ``schema.json`` can be either a single string
+        (``"patient_id"``) or a list of strings for composite PKs
+        (``["patient_id", "effective_date"]``).  This helper always returns
+        a ``set`` so callers can use ``col in pk_cols`` uniformly.
+
+        Returns an empty set when ``primary_key`` is absent or falsy.
+        """
+        raw = schema_entry.get("primary_key")
+        if not raw:
+            return set()
+        if isinstance(raw, str):
+            return {raw}
+        return set(raw)  # list / tuple
+
+    @staticmethod
     def _topological_sort(
         schema_metadata: dict[str, Any],
         names: list[str],
@@ -300,7 +320,7 @@ class BaseSQLConnector(abc.ABC):
             Comma-separated column definitions, ready to embed between
             ``CREATE TABLE name (`` and ``)``.
         """
-        pk_col: str | None = schema_entry.get("primary_key") if enforce else None
+        pk_cols: set[str] = self._resolve_pk(schema_entry) if enforce else set()
         unique_set: set[str] = set(schema_entry.get("unique_columns", [])) if enforce else set()
         fk_map: dict[str, dict] = {}
         if enforce:
@@ -314,7 +334,7 @@ class BaseSQLConnector(abc.ABC):
             sql_type = self._polars_dtype_to_sql(df[col_name].dtype)
             parts: list[str] = [self._quote(col_name), sql_type]
 
-            is_pk = col_name == pk_col
+            is_pk = col_name in pk_cols
             is_fk = col_name in fk_map
             is_keyed = is_pk or is_fk or col_name in unique_set
 
@@ -332,10 +352,21 @@ class BaseSQLConnector(abc.ABC):
                     parts.append("NOT NULL")
 
             if is_pk:
+                parts.append("NOT NULL")
+
+            # Composite PKs get a table-level PRIMARY KEY constraint appended
+            # after all column defs. Single-column PK gets inline PRIMARY KEY.
+            if pk_cols and len(pk_cols) == 1 and is_pk:
                 parts.append("PRIMARY KEY")
 
-            # UNIQUE only when not already a PK (PK implies uniqueness)
-            if col_name in unique_set and not is_pk:
+            # UNIQUE only when:
+            #  - not already a PK column, AND
+            #  - this is NOT a composite-PK (SCD) table.
+            # For SCD tables (composite PK like [patient_id, effective_date]),
+            # columns like patient_number appear in every historical row of the
+            # same patient, so a UNIQUE constraint would fire on insert of a
+            # new SCD version and overwrite the old one instead of adding a row.
+            if col_name in unique_set and not is_pk and len(pk_cols) <= 1:
                 parts.append("UNIQUE")
 
             if is_fk:
@@ -347,6 +378,11 @@ class BaseSQLConnector(abc.ABC):
                 )
 
             col_defs.append(" ".join(parts))
+
+        # Composite PK → table-level constraint (single-col PK is already inline above)
+        if pk_cols and len(pk_cols) > 1:
+            quoted_pk = ", ".join(self._quote(c) for c in pk_cols)
+            col_defs.append(f"PRIMARY KEY ({quoted_pk})")
 
         return ",\n    ".join(col_defs)
 
@@ -628,10 +664,10 @@ class BaseSQLConnector(abc.ABC):
 
         for i, (name, df) in enumerate(datasets.items(), start=1):
             schema_entry = schema_metadata.get(name, {})
-            pk_col: str | None = schema_entry.get("primary_key") if enforce else None
+            pk_cols: set[str] = self._resolve_pk(schema_entry) if enforce else set()
             t0 = time.monotonic()
 
-            if not pk_col:
+            if not pk_cols:
                 # No primary key — fall back to full replace for this dataset.
                 logger.warning(
                     "[%s] No primary key in schema — falling back to full replace", name
@@ -685,7 +721,7 @@ class BaseSQLConnector(abc.ABC):
 
             rows_before = self._count_rows(conn, name)
 
-            upsert_sql = self._upsert_sql(name, df, pk_col)
+            upsert_sql = self._upsert_sql(name, df, pk_cols)
             try:
                 with conn.cursor() as cur:
                     self._bulk_upsert(cur, name, df, upsert_sql)
