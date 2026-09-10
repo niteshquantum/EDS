@@ -220,7 +220,10 @@
       "created_at": "Datetime(time_unit='us', time_zone=None)",
       "updated_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": "patient_id",
+    "primary_key": [
+      "patient_id",
+      "effective_date"
+    ],
     "unique_columns": [
       "patient_number",
       "email",

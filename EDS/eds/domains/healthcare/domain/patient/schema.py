@@ -43,7 +43,7 @@ PATIENTS = Dataset(
         "created_at": pl.Datetime("us"),
         "updated_at": pl.Datetime("us"),
     },
-    primary_key="patient_id",
+    primary_key=["patient_id", "effective_date"],
     unique_columns=("patient_number", "email", "phone"),
 )
 
