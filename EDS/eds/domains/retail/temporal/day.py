@@ -181,10 +181,24 @@ def advance_day(
     )
     if _founding(stage, history):
         generated = _found(stage, settings, upstream)
+        generated = _tag_generated_on(generated, context.business_date)
         return DayOfBusiness(generated, generated, settings, is_founding=True)
 
-    generated = _evolve(stage, settings, context, upstream, history)
+    clean_history = {
+        name: frame.drop("_generated_on") if "_generated_on" in frame.columns else frame
+        for name, frame in history.items()
+    }
+    generated = _evolve(stage, settings, context, upstream, clean_history)
+    generated = _tag_generated_on(generated, context.business_date)
     return DayOfBusiness(generated, merge_history(history, generated, reference_date=context.business_date), settings, is_founding=False)
+
+
+def _tag_generated_on(generated: Mapping[str, pl.DataFrame], business_date: date) -> dict[str, pl.DataFrame]:
+    return {
+        name: frame.with_columns(pl.lit(business_date).alias("_generated_on"))
+        for name, frame in generated.items()
+        if not frame.is_empty()
+    }
 
 
 def _founding(stage: str, history: Mapping[str, pl.DataFrame]) -> bool:

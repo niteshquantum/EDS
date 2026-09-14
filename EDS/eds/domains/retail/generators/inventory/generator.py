@@ -31,7 +31,7 @@ _STOCKABLE_STATUSES: Final[frozenset[str]] = frozenset(
 
 # Quantity on hand is drawn from a wide band: slow movers sit near zero,
 # fast movers hold deep stock.
-_QUANTITY_RANGE: Final[tuple[int, int]] = (0, 5_000)
+_QUANTITY_RANGE: Final[tuple[int, int]] = (10, 500)
 _RESERVED_FRACTION_MAX: Final[float] = 0.25
 _REORDER_POINT_RANGE: Final[tuple[int, int]] = (10, 500)
 _REORDER_QUANTITY_MULTIPLIER: Final[tuple[float, float]] = (1.5, 4.0)

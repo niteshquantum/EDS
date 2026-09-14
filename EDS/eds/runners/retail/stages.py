@@ -225,8 +225,16 @@ def run_stage(
         ) from exc
 
     world = {**history, **upstream, **day.persisted}
-    issues = list(checks(day.settings, world, day.generated))
-    issues += validate_temporal_history(world)
+    validation_world = {
+        name: frame.drop("_generated_on") if "_generated_on" in frame.columns else frame
+        for name, frame in world.items()
+    }
+    cleaned_generated = {
+        name: frame.drop("_generated_on") if "_generated_on" in frame.columns else frame
+        for name, frame in day.generated.items()
+    }
+    issues = list(checks(day.settings, validation_world, cleaned_generated))
+    issues += validate_temporal_history(validation_world)
     _refuse(stage, issues)
     return day
 

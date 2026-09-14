@@ -174,16 +174,17 @@ def _restocked(opening: pl.DataFrame, sold: pl.DataFrame) -> pl.DataFrame:
     remaining = pl.col("quantity_on_hand") - pl.col("_share")
     lot = pl.max_horizontal(pl.col("reorder_quantity"), pl.lit(1, dtype=pl.Int64))
     shortfall = pl.col("reorder_point") + lot - remaining
-    lots = (shortfall.cast(pl.Float64) / lot.cast(pl.Float64)).ceil().cast(pl.Int64)
+    lots = (
+        pl.when(remaining > pl.col("reorder_point"))
+        .then(0)
+        .otherwise((shortfall.cast(pl.Float64) / lot.cast(pl.Float64)).ceil().cast(pl.Int64))
+    )
 
     return (
         opening.join(sold, on="product_id", how="left")
         .with_columns(share.alias("_share"))
         .with_columns(
-            pl.when(remaining > pl.col("reorder_point"))
-            .then(remaining)
-            .otherwise(remaining + lots * lot)
-            .alias("quantity_on_hand")
+            (remaining + lots * lot).alias("quantity_on_hand")
         )
         .select(*INVENTORY.columns)
     )

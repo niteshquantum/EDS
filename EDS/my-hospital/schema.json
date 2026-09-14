@@ -5,10 +5,7 @@
       "country_code": "String",
       "country_name": "String"
     },
-    "primary_key": "country_id",
-    "unique_columns": [
-      "country_code"
-    ]
+    "primary_key": "country_id"
   },
   "states": {
     "columns": {
@@ -17,10 +14,7 @@
       "state_name": "String",
       "country_id": "Int64"
     },
-    "primary_key": "state_id",
-    "unique_columns": [
-      "state_code"
-    ]
+    "primary_key": "state_id"
   },
   "cities": {
     "columns": {
@@ -29,10 +23,7 @@
       "city_name": "String",
       "state_id": "Int64"
     },
-    "primary_key": "city_id",
-    "unique_columns": [
-      "city_code"
-    ]
+    "primary_key": "city_id"
   },
   "departments": {
     "columns": {
@@ -41,10 +32,7 @@
       "department_name": "String",
       "description": "String"
     },
-    "primary_key": "department_id",
-    "unique_columns": [
-      "department_code"
-    ]
+    "primary_key": "department_id"
   },
   "specialties": {
     "columns": {
@@ -53,10 +41,7 @@
       "specialty_name": "String",
       "description": "String"
     },
-    "primary_key": "specialty_id",
-    "unique_columns": [
-      "specialty_code"
-    ]
+    "primary_key": "specialty_id"
   },
   "insurance_plans": {
     "columns": {
@@ -67,10 +52,7 @@
       "premium_amount": "Float64",
       "currency_code": "String"
     },
-    "primary_key": "insurance_plan_id",
-    "unique_columns": [
-      "plan_name"
-    ]
+    "primary_key": "insurance_plan_id"
   },
   "room_types": {
     "columns": {
@@ -80,10 +62,7 @@
       "base_rate": "Float64",
       "currency_code": "String"
     },
-    "primary_key": "room_type_id",
-    "unique_columns": [
-      "room_type_code"
-    ]
+    "primary_key": "room_type_id"
   },
   "medications": {
     "columns": {
@@ -94,10 +73,7 @@
       "strength": "String",
       "unit_of_measure": "String"
     },
-    "primary_key": "medication_id",
-    "unique_columns": [
-      "medication_code"
-    ]
+    "primary_key": "medication_id"
   },
   "diagnosis_codes": {
     "columns": {
@@ -106,10 +82,7 @@
       "description": "String",
       "category": "String"
     },
-    "primary_key": "diagnosis_code_id",
-    "unique_columns": [
-      "code"
-    ]
+    "primary_key": "diagnosis_code_id"
   },
   "procedure_codes": {
     "columns": {
@@ -118,10 +91,7 @@
       "description": "String",
       "category": "String"
     },
-    "primary_key": "procedure_code_id",
-    "unique_columns": [
-      "code"
-    ]
+    "primary_key": "procedure_code_id"
   },
   "billing_codes": {
     "columns": {
@@ -131,10 +101,7 @@
       "charge_amount": "Float64",
       "currency_code": "String"
     },
-    "primary_key": "billing_code_id",
-    "unique_columns": [
-      "code"
-    ]
+    "primary_key": "billing_code_id"
   },
   "facilities": {
     "columns": {
@@ -143,62 +110,7 @@
       "facility_name": "String",
       "facility_type": "String"
     },
-    "primary_key": "facility_id",
-    "unique_columns": [
-      "facility_code"
-    ]
-  },
-  "providers": {
-    "columns": {
-      "provider_id": "Int64",
-      "provider_number": "String",
-      "first_name": "String",
-      "last_name": "String",
-      "full_name": "String",
-      "provider_type": "String",
-      "specialty_id": "Int64",
-      "department_id": "Int64",
-      "license_number": "String",
-      "status": "String",
-      "hire_date": "Date",
-      "termination_date": "Date",
-      "effective_date": "Date",
-      "end_date": "Date",
-      "created_at": "Datetime(time_unit='us', time_zone=None)"
-    },
-    "primary_key": "provider_id",
-    "unique_columns": [
-      "provider_number",
-      "license_number"
-    ]
-  },
-  "provider_departments": {
-    "columns": {
-      "provider_department_id": "Int64",
-      "provider_id": "Int64",
-      "department_id": "Int64",
-      "role": "String",
-      "is_primary": "Boolean",
-      "start_date": "Date",
-      "end_date": "Date",
-      "effective_date": "Date",
-      "created_at": "Datetime(time_unit='us', time_zone=None)"
-    },
-    "primary_key": "provider_department_id",
-    "unique_columns": []
-  },
-  "provider_specialties": {
-    "columns": {
-      "provider_specialty_id": "Int64",
-      "provider_id": "Int64",
-      "specialty_id": "Int64",
-      "certification_date": "Date",
-      "effective_date": "Date",
-      "end_date": "Date",
-      "created_at": "Datetime(time_unit='us', time_zone=None)"
-    },
-    "primary_key": "provider_specialty_id",
-    "unique_columns": []
+    "primary_key": "facility_id"
   },
   "patients": {
     "columns": {
@@ -223,11 +135,6 @@
     "primary_key": [
       "patient_id",
       "effective_date"
-    ],
-    "unique_columns": [
-      "patient_number",
-      "email",
-      "phone"
     ]
   },
   "patient_addresses": {
@@ -251,8 +158,7 @@
     "primary_key": [
       "patient_id",
       "address_id"
-    ],
-    "unique_columns": []
+    ]
   },
   "patient_insurance": {
     "columns": {
@@ -270,9 +176,6 @@
     "primary_key": [
       "insurance_id",
       "effective_date"
-    ],
-    "unique_columns": [
-      "patient_id"
     ]
   },
   "patient_allergies": {
@@ -286,8 +189,7 @@
       "recorded_at": "Date",
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": "allergy_id",
-    "unique_columns": []
+    "primary_key": "allergy_id"
   },
   "immunizations": {
     "columns": {
@@ -300,8 +202,7 @@
       "site": "String",
       "lot_number": "String"
     },
-    "primary_key": "immunization_id",
-    "unique_columns": []
+    "primary_key": "immunization_id"
   },
   "patient_emergency_contacts": {
     "columns": {
@@ -314,8 +215,53 @@
       "is_primary": "Boolean",
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": "contact_id",
-    "unique_columns": []
+    "primary_key": "contact_id"
+  },
+  "providers": {
+    "columns": {
+      "provider_id": "Int64",
+      "provider_number": "String",
+      "first_name": "String",
+      "last_name": "String",
+      "full_name": "String",
+      "provider_type": "String",
+      "specialty_id": "Int64",
+      "department_id": "Int64",
+      "license_number": "String",
+      "status": "String",
+      "hire_date": "Date",
+      "termination_date": "Date",
+      "effective_date": "Date",
+      "end_date": "Date",
+      "created_at": "Datetime(time_unit='us', time_zone=None)"
+    },
+    "primary_key": "provider_id"
+  },
+  "provider_departments": {
+    "columns": {
+      "provider_department_id": "Int64",
+      "provider_id": "Int64",
+      "department_id": "Int64",
+      "role": "String",
+      "is_primary": "Boolean",
+      "start_date": "Date",
+      "end_date": "Date",
+      "effective_date": "Date",
+      "created_at": "Datetime(time_unit='us', time_zone=None)"
+    },
+    "primary_key": "provider_department_id"
+  },
+  "provider_specialties": {
+    "columns": {
+      "provider_specialty_id": "Int64",
+      "provider_id": "Int64",
+      "specialty_id": "Int64",
+      "certification_date": "Date",
+      "effective_date": "Date",
+      "end_date": "Date",
+      "created_at": "Datetime(time_unit='us', time_zone=None)"
+    },
+    "primary_key": "provider_specialty_id"
   },
   "encounters": {
     "columns": {
@@ -335,10 +281,7 @@
       "bed_number": "String",
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": "encounter_id",
-    "unique_columns": [
-      "encounter_number"
-    ]
+    "primary_key": "encounter_id"
   },
   "appointments": {
     "columns": {
@@ -354,8 +297,7 @@
       "status": "String",
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": "appointment_id",
-    "unique_columns": []
+    "primary_key": "appointment_id"
   },
   "vitals": {
     "columns": {
@@ -374,8 +316,7 @@
       "recorded_at": "Datetime(time_unit='us', time_zone=None)",
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": "vital_id",
-    "unique_columns": []
+    "primary_key": "vital_id"
   },
   "medications_prescribed": {
     "columns": {
@@ -392,8 +333,7 @@
       "prescribed_at": "Datetime(time_unit='us', time_zone=None)",
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": "prescription_id",
-    "unique_columns": []
+    "primary_key": "prescription_id"
   },
   "diagnoses": {
     "columns": {
@@ -408,8 +348,7 @@
       "recorded_at": "Datetime(time_unit='us', time_zone=None)",
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": "diagnosis_id",
-    "unique_columns": []
+    "primary_key": "diagnosis_id"
   },
   "procedures": {
     "columns": {
@@ -422,8 +361,7 @@
       "performed_at": "Datetime(time_unit='us', time_zone=None)",
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": "procedure_id",
-    "unique_columns": []
+    "primary_key": "procedure_id"
   },
   "billing": {
     "columns": {
@@ -441,10 +379,7 @@
       "status": "String",
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": "billing_id",
-    "unique_columns": [
-      "billing_number"
-    ]
+    "primary_key": "billing_id"
   },
   "claims": {
     "columns": {
@@ -461,10 +396,7 @@
       "processed_date": "Date",
       "created_at": "Datetime(time_unit='us', time_zone=None)"
     },
-    "primary_key": "claim_id",
-    "unique_columns": [
-      "claim_number"
-    ]
+    "primary_key": "claim_id"
   },
   "lab_results": {
     "columns": {
@@ -478,8 +410,7 @@
       "result_status": "String",
       "reported_at": "Date"
     },
-    "primary_key": "lab_result_id",
-    "unique_columns": []
+    "primary_key": "lab_result_id"
   },
   "radiology_reports": {
     "columns": {
@@ -493,8 +424,7 @@
       "performed_at": "Date",
       "radiologist_id": "Int64"
     },
-    "primary_key": "radiology_id",
-    "unique_columns": []
+    "primary_key": "radiology_id"
   },
   "medication_administration": {
     "columns": {
@@ -506,8 +436,7 @@
       "administered_at": "Date",
       "administered_by": "Int64"
     },
-    "primary_key": "administration_id",
-    "unique_columns": []
+    "primary_key": "administration_id"
   },
   "admissions": {
     "columns": {
@@ -522,8 +451,7 @@
       "bed_number": "String",
       "attending_physician": "Int64"
     },
-    "primary_key": "admission_id",
-    "unique_columns": []
+    "primary_key": "admission_id"
   },
   "discharge_summaries": {
     "columns": {
@@ -536,8 +464,7 @@
       "follow_up_physician": "Int64",
       "discharge_disposition": "String"
     },
-    "primary_key": "discharge_id",
-    "unique_columns": []
+    "primary_key": "discharge_id"
   },
   "referrals": {
     "columns": {
@@ -550,7 +477,6 @@
       "referral_date": "Date",
       "status": "String"
     },
-    "primary_key": "referral_id",
-    "unique_columns": []
+    "primary_key": "referral_id"
   }
 }

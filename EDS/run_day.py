@@ -28,6 +28,7 @@ from eds.platform.scheduler.scheduler import execute
 from eds.platform.time.clock import create_clock
 from eds.runners.healthcare.dataset_registry import HEALTHCARE_DATASET_SCHEMAS
 from eds.runners.retail.dataset_registry import RETAIL_DATASET_SCHEMAS
+from eds.domains.retail.temporal.temporality import DATASET_TEMPORALITY, Temporality
 
 
 INTERNAL_DIR = ".internal"
@@ -377,6 +378,16 @@ def _export_daily_data(adapter: SQLiteAdapter, project_dir: Path, domain: str, t
     output_dir.mkdir(parents=True, exist_ok=True)
 
     all_data = adapter.read_all()
+
+    # Filter append-only tables by _generated_on and remove the internal tracking column
+    for name in list(all_data.keys()):
+        df = all_data[name]
+        if "_generated_on" in df.columns:
+            if DATASET_TEMPORALITY.get(name) == Temporality.APPEND_ONLY:
+                df = df.filter(pl.col("_generated_on") == target_date)
+            df = df.drop("_generated_on")
+            all_data[name] = df
+
     master_tables = MASTER_DATA_TABLES.get(domain, set())
     scd_tables = SCD_TABLES.get(domain, set())
 
@@ -395,7 +406,6 @@ def _export_daily_data(adapter: SQLiteAdapter, project_dir: Path, domain: str, t
             schema[name] = {
                 "columns": {col: str(dtype) for col, dtype in ds.columns.items()},
                 "primary_key": ds.primary_key,
-                "unique_columns": list(ds.unique_columns),
             }
         else:
             # Fallback for any datasets not in the registry
@@ -411,6 +421,12 @@ def _export_daily_data(adapter: SQLiteAdapter, project_dir: Path, domain: str, t
             if name in scd_tables:
                 # For SCD tables, export only rows whose effective_date matches the target date
                 df = df.filter(pl.col("effective_date") == target_date)
+            df.write_parquet(dest, compression="snappy")
+            continue
+
+        # Append-only tables were already filtered by _generated_on above
+        if DATASET_TEMPORALITY.get(name) == Temporality.APPEND_ONLY:
+            dest = output_dir / f"{name}.parquet"
             df.write_parquet(dest, compression="snappy")
             continue
 

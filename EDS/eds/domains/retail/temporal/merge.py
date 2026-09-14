@@ -74,12 +74,20 @@ def merge_dataset(
         case Temporality.APPEND_ONLY:
             if produced.is_empty():
                 return history
+            if "_generated_on" in produced.columns:
+                if "_generated_on" not in history.columns:
+                    history = history.with_columns(pl.lit(None).cast(pl.Date).alias("_generated_on"))
+                return pl.concat([history, produced], how="vertical")
             return pl.concat([history, produced.select(history.columns)], how="vertical")
         case Temporality.SLOWLY_CHANGING:
             if produced.is_empty():
                 return history
             key = retail_dataset(name).primary_key
             kept = history.join(produced.select(key), on=key, how="anti")
+            if "_generated_on" in produced.columns:
+                if "_generated_on" not in kept.columns:
+                    kept = kept.with_columns(pl.lit(None).cast(pl.Date).alias("_generated_on"))
+                return pl.concat([kept, produced], how="vertical").sort(key)
             return pl.concat([kept, produced.select(history.columns)], how="vertical").sort(key)
 
 
