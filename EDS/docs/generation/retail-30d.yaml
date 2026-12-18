@@ -1,0 +1,8 @@
+domain: retail
+mode: batch
+start_date: '2026-01-01'
+end_date: '2026-01-30'
+seed: 42
+domain_config_dir: ./configs
+# Choose a new, nonexistent project_dir for each run.
+project_dir: ./output/retail-30d

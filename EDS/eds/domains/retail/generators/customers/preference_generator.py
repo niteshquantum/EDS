@@ -47,10 +47,10 @@ def iter_preference_batches(
     rng = make_rng(seed, "customer_preferences")
     home_cities = assign_home_cities(config, geography, seed)
 
-    created: list[datetime] = []
-    effective: list[date] = []
-    end: list[date | None] = []
     for id_range in customer_id_batches(config):
+        created: list[datetime] = []
+        effective: list[date] = []
+        end: list[date | None] = []
         preference_ids: list[int] = []
         customer_ids: list[int] = []
         email_opt_in: list[bool] = []

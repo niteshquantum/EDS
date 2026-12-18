@@ -146,6 +146,19 @@ def test_single_address_configuration_is_honoured(
     assert addresses["is_primary"].all()
 
 
+@pytest.mark.parametrize("batch_size", [1, 3, 4])
+def test_preference_batches_match_single_batch(
+    customer_geography: CustomerGeography, batch_size: int
+) -> None:
+    """Date columns must reset even when the last batch is shorter."""
+    single = CustomerConfig(customer_count=8, batch_size=8)
+    batched = single.model_copy(update={"batch_size": batch_size})
+    expected = generate_preferences(single, customer_geography, SEED)
+    actual = generate_preferences(batched, customer_geography, SEED)
+    assert actual.schema == expected.schema
+    assert actual.equals(expected)
+
+
 def test_one_preference_record_per_customer(
     settings: CustomerConfig, customer_geography: CustomerGeography
 ) -> None:

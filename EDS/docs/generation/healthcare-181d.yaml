@@ -1,0 +1,9 @@
+domain: healthcare
+mode: batch
+start_date: '2026-01-01'
+end_date: '2026-06-30'
+seed: 42
+domain_config_dir: ./configs
+# Diagnostic only. June billing and discharge dates can precede admission.
+# Choose a new, nonexistent project_dir for each run.
+project_dir: ./output/healthcare-181d

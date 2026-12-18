@@ -45,7 +45,7 @@ def load_generate_config(config_path: Path) -> dict:
         print("  Create a generate.yaml file (see generate.yaml.example for reference)")
         sys.exit(1)
 
-    with open(config_path, "r", encoding="utf-8") as f:
+    with open(config_path, "r", encoding="utf-8-sig") as f:
         cfg = yaml.safe_load(f)
 
     if cfg is None:
@@ -152,7 +152,7 @@ def run_daily(cfg: dict) -> None:
     print(f"")
     print(f"  Domain      : {domain}")
     print(f"  Mode        : daily (one day per step)")
-    print(f"  Date range  : {start} → {end}  ({days} days)")
+    print(f"  Date range  : {start} -> {end}  ({days} days)")
     print(f"  Project dir : {project_dir}")
     print(f"  Config dir  : {config_dir or 'built-in defaults'}")
     print(f"")
@@ -165,7 +165,7 @@ def run_daily(cfg: dict) -> None:
             print(f"All days already generated (last checkpoint: {checkpoint}). Nothing to do.")
             return
         if next_day > start:
-            print(f"Resuming from checkpoint: {checkpoint} → starting at {next_day}")
+            print(f"Resuming from checkpoint: {checkpoint} -> starting at {next_day}")
             start = next_day
 
     completed = 0
@@ -201,7 +201,7 @@ def run_daily(cfg: dict) -> None:
 
 def run_batch(cfg: dict) -> None:
     """Generate all days from start_date to end_date in a single run."""
-    import shutil
+    from eds.core.config import ConfigError
 
     domain      = cfg["domain"]
     start       = cfg["start_date"]
@@ -221,31 +221,38 @@ def run_batch(cfg: dict) -> None:
     print(f"")
     print(f"  Domain      : {domain}")
     print(f"  Mode        : batch (all {days} days at once)")
-    print(f"  Date range  : {start} → {end}")
+    print(f"  Date range  : {start} -> {end}")
     print(f"  Project dir : {project_dir}")
     print(f"  Config dir  : {config_dir or 'built-in defaults'}")
     print(f"")
 
-    # Clean previous project if exists
-    if project_dir.exists():
-        print(f"  Removing previous project at {project_dir} ...")
-        shutil.rmtree(project_dir)
-
-    project = create_project(project_dir, name=f"{domain.title()} Project", domain=domain, seed=seed)
-    clock   = create_clock(start, end=end)
-    run     = create_run(project, clock, RunConfiguration(stop_condition=EndOfPeriod()))
-
     if domain == "retail":
         from eds.domains.retail.config import load_config
         from eds.runners.retail import RetailExecutor
-        sim_config = load_config(config_dir)
-        executor   = RetailExecutor(config=sim_config)
+        executor_type = RetailExecutor
     else:
         from eds.domains.healthcare.config import load_config
         from eds.runners.healthcare import HealthcareExecutor
-        sim_config = load_config(config_dir)
-        executor   = HealthcareExecutor(config=sim_config)
+        executor_type = HealthcareExecutor
 
+    try:
+        executor = executor_type(config=load_config(config_dir))
+    except ConfigError as exc:
+        raise SystemExit(f"ERROR: Invalid domain configuration: {exc}") from exc
+    clock = create_clock(start, end=end)
+
+    # Reserve the path exclusively, even if another run starts at the same time.
+    try:
+        project_dir.mkdir(parents=True, exist_ok=False)
+    except FileExistsError as exc:
+        raise SystemExit(
+            f"ERROR: Project path already exists: {project_dir}. "
+            "Choose a new project_dir in the batch YAML and retry."
+        ) from exc
+    project = create_project(project_dir, name=f"{domain.title()} Project", domain=domain, seed=seed)
+
+    # Importing the selected domain above registers it before run planning.
+    run = create_run(project, clock, RunConfiguration(stop_condition=EndOfPeriod()))
     print(f"  Running simulation ...")
     report = execute(run, executor)
 
@@ -272,7 +279,7 @@ def run_batch(cfg: dict) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="EDS Data Generator — config-driven runner",
+        description="EDS Data Generator - config-driven runner",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
@@ -288,7 +295,7 @@ Examples:
     )
     args = parser.parse_args()
 
-    print(f"EDS Generator — reading config from: {args.config}")
+    print(f"EDS Generator - reading config from: {args.config}")
     print("=" * 60)
 
     cfg = load_generate_config(args.config)
@@ -300,4 +307,6 @@ Examples:
 
 
 if __name__ == "__main__":
+    # Preserve the console encoding, escaping unsupported characters in user paths.
+    sys.stdout.reconfigure(errors="backslashreplace")
     main()
