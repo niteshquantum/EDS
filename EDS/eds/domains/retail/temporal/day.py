@@ -197,7 +197,6 @@ def _tag_generated_on(generated: Mapping[str, pl.DataFrame], business_date: date
     return {
         name: frame.with_columns(pl.lit(business_date).alias("_generated_on"))
         for name, frame in generated.items()
-        if not frame.is_empty()
     }
 
 

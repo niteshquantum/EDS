@@ -34,7 +34,12 @@ small = config.model_copy(
 # Run EVERY day from Jan 1 to Jun 1, 2026. EndOfPeriod advances the clock until
 # it reaches the end date, so data is generated for the whole range and spreads
 # across it (instead of stopping after a fixed tick count).
-project = create_project(Path("./my-shop"), name="Demo Shop", domain="retail", seed=42)
+project_dir = Path("./my-shop")
+try:
+    project_dir.mkdir(exist_ok=False)
+except FileExistsError as exc:
+    raise SystemExit("my-shop already exists. Run the demo from a fresh working directory.") from exc
+project = create_project(project_dir, name="Demo Shop", domain="retail", seed=42)
 clock = create_clock(date(2026, 1, 1), end=date(2026, 1, 5))
 run = create_run(project, clock, RunConfiguration(stop_condition=AfterTicks(5)))
 

@@ -37,14 +37,15 @@ small = config.model_copy(
     }
 )
 
-# Remove existing project if it exists
-import shutil
-if Path("./my-hospital").exists():
-    shutil.rmtree("./my-hospital")
+project_dir = Path("./my-hospital")
+try:
+    project_dir.mkdir(exist_ok=False)
+except FileExistsError as exc:
+    raise SystemExit("my-hospital already exists. Run the demo from a fresh working directory.") from exc
 
 # Create the project folder (mirrors retail's my-shop)
 project = create_project(
-    Path("./my-hospital"),
+    project_dir,
     name="My Hospital",
     domain="healthcare",
     seed=42,

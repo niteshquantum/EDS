@@ -53,7 +53,7 @@ def read_yaml_mapping(path: Path) -> dict[str, Any]:
             does not contain a mapping at the top level.
     """
     try:
-        text = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8-sig")
     except FileNotFoundError as exc:
         raise ConfigError(f"Configuration file not found: {path}") from exc
     except OSError as exc:  # pragma: no cover - platform dependent
